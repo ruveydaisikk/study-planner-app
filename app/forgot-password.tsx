@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 
 export default function ForgotPasswordScreen() {
-    const { colors } = useSettings();
+    const { colors, t } = useSettings();
     const [step, setStep] = useState<'email' | 'code'>('email');
     const [email, setEmail] = useState('');
     const [code, setCode] = useState('');
@@ -18,29 +18,29 @@ export default function ForgotPasswordScreen() {
     const [loading, setLoading] = useState(false);
 
     const handleSendCode = async () => {
-        if (!email) return Alert.alert('Hata', 'E-posta zorunlu');
+        if (!email) return Alert.alert(t('error'), t('emailRequired'));
         setLoading(true);
         try {
             await api.post('/auth/forgot-password', { email });
-            Alert.alert('✅', 'Sıfırlama kodu e-postanıza gönderildi');
+            Alert.alert('✅', t('codeSent'));
             setStep('code');
         } catch (err: any) {
-            Alert.alert('Hata', err?.response?.data?.message || 'Gönderilemedi');
+            Alert.alert(t('error'), err?.response?.data?.message || t('sendFailed'));
         } finally {
             setLoading(false);
         }
     };
 
     const handleResetPassword = async () => {
-        if (!code || !newPassword) return Alert.alert('Hata', 'Tüm alanları doldur');
-        if (newPassword.length < 6) return Alert.alert('Hata', 'Şifre en az 6 karakter olmalı');
+        if (!code || !newPassword) return Alert.alert(t('error'), t('fillAllFields'));
+        if (newPassword.length < 6) return Alert.alert(t('error'), t('passwordMinLength'));
         setLoading(true);
         try {
             await api.post('/auth/reset-password', { email, code, newPassword });
-            Alert.alert('✅', 'Şifre başarıyla sıfırlandı');
+            Alert.alert('✅', t('passwordReset'));
             router.replace('/login' as any);
         } catch (err: any) {
-            Alert.alert('Hata', err?.response?.data?.message || 'Sıfırlanamadı');
+            Alert.alert(t('error'), err?.response?.data?.message || t('resetFailed'));
         } finally {
             setLoading(false);
         }
@@ -48,25 +48,25 @@ export default function ForgotPasswordScreen() {
 
     return (
         <KeyboardAvoidingView
-            style={{ flex: 1, backgroundColor: '#fff' }}
+            style={{ flex: 1, backgroundColor: colors.background }}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
             <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
                 <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-                    <Text style={styles.backText}>← Geri</Text>
+                    <Text style={styles.backText}>{t('back')}</Text>
                 </TouchableOpacity>
 
                 <Text style={styles.emoji}>🔐</Text>
-                <Text style={styles.title}>Şifremi Unuttum</Text>
+                <Text style={[styles.title, { color: colors.primary }]}>{t('forgotPassword')}</Text>
 
                 {step === 'email' ? (
                     <>
-                        <Text style={styles.subtitle}>
-                            Kayıtlı e-posta adresinizi girin, size sıfırlama kodu gönderelim.
+                        <Text style={[styles.subtitle, { color: colors.subText }]}>
+                            {t('forgotPasswordSubtitle')}
                         </Text>
                         <TextInput
-                            style={styles.input}
-                            placeholder="E-posta adresiniz"
+                            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+                            placeholder="E-posta"
                             placeholderTextColor="#999"
                             value={email}
                             onChangeText={setEmail}
@@ -74,27 +74,27 @@ export default function ForgotPasswordScreen() {
                             autoCapitalize="none"
                         />
                         <TouchableOpacity style={styles.button} onPress={handleSendCode} disabled={loading}>
-                            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>📧 Kod Gönder</Text>}
+                            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('sendCode')}</Text>}
                         </TouchableOpacity>
                     </>
                 ) : (
                     <>
-                        <Text style={styles.subtitle}>
-                            <Text style={{ color: '#6C63FF', fontWeight: 'bold' }}>{email}</Text> adresine gönderilen 6 haneli kodu girin.
+                        <Text style={[styles.subtitle, { color: colors.subText }]}>
+                            <Text style={{ color: colors.primary, fontWeight: 'bold' }}>{email}</Text> {t('enterCode')}
                         </Text>
                         <TextInput
-                            style={[styles.input, styles.codeInput]}
-                            placeholder="6 haneli kod"
+                            style={[styles.input, styles.codeInput, { borderColor: colors.border, color: colors.text }]}
+                            placeholder={t('sixDigitCode')}
                             placeholderTextColor="#999"
                             value={code}
                             onChangeText={setCode}
                             keyboardType="numeric"
                             maxLength={6}
                         />
-                        <View style={styles.passwordContainer}>
+                        <View style={[styles.passwordContainer, { borderColor: colors.border }]}>
                             <TextInput
-                                style={styles.passwordInput}
-                                placeholder="Yeni şifre"
+                                style={[styles.passwordInput, { color: colors.text }]}
+                                placeholder={t('newPassword')}
                                 placeholderTextColor="#999"
                                 value={newPassword}
                                 onChangeText={setNewPassword}
@@ -105,10 +105,10 @@ export default function ForgotPasswordScreen() {
                             </TouchableOpacity>
                         </View>
                         <TouchableOpacity style={styles.button} onPress={handleResetPassword} disabled={loading}>
-                            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>🔑 Şifreyi Sıfırla</Text>}
+                            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('resetPassword')}</Text>}
                         </TouchableOpacity>
                         <TouchableOpacity onPress={handleSendCode} style={styles.resendBtn}>
-                            <Text style={styles.resendText}>Kodu tekrar gönder</Text>
+                            <Text style={[styles.resendText, { color: colors.primary }]}>{t('resendCode')}</Text>
                         </TouchableOpacity>
                     </>
                 )}
@@ -122,19 +122,18 @@ const styles = StyleSheet.create({
     backBtn: { marginBottom: 20 },
     backText: { color: '#6C63FF', fontSize: 16 },
     emoji: { fontSize: 60, textAlign: 'center', marginBottom: 16 },
-    title: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', color: '#6C63FF', marginBottom: 12 },
-    subtitle: { fontSize: 15, color: '#888', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
+    title: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', marginBottom: 12 },
+    subtitle: { fontSize: 15, textAlign: 'center', marginBottom: 24, lineHeight: 22 },
     input: {
-        borderWidth: 1.5, borderColor: '#e0e0e0', borderRadius: 12,
-        padding: 14, marginBottom: 14, fontSize: 16, color: '#333'
+        borderWidth: 1.5, borderRadius: 12,
+        padding: 14, marginBottom: 14, fontSize: 16,
     },
     codeInput: { textAlign: 'center', fontSize: 24, fontWeight: 'bold', letterSpacing: 8 },
     passwordContainer: {
         flexDirection: 'row', alignItems: 'center',
-        borderWidth: 1.5, borderColor: '#e0e0e0', borderRadius: 12,
-        marginBottom: 14,
+        borderWidth: 1.5, borderRadius: 12, marginBottom: 14,
     },
-    passwordInput: { flex: 1, padding: 14, fontSize: 16, color: '#333' },
+    passwordInput: { flex: 1, padding: 14, fontSize: 16 },
     eyeBtn: { padding: 14 },
     eyeText: { fontSize: 20 },
     button: {
@@ -143,5 +142,5 @@ const styles = StyleSheet.create({
     },
     buttonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
     resendBtn: { alignItems: 'center', padding: 8 },
-    resendText: { color: '#6C63FF', fontSize: 14 },
+    resendText: { fontSize: 14 },
 });

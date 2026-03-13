@@ -1,4 +1,5 @@
 import { useAuth } from '@/context/AuthContext';
+import { useSettings } from '@/context/SettingsContext';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
@@ -9,6 +10,7 @@ import {
 
 export default function RegisterScreen() {
     const { register } = useAuth();
+    const { t } = useSettings();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -23,15 +25,15 @@ export default function RegisterScreen() {
     const scrollRef = useRef<ScrollView>(null);
 
     const handleRegister = async () => {
-        if (!name || !email || !password || !confirmPassword) return setError('Tüm alanları doldur');
-        if (password.length < 6) return setError('Şifre en az 6 karakter olmalı');
-        if (password !== confirmPassword) return setError('Şifreler eşleşmiyor');
+        if (!name || !email || !password || !confirmPassword) return setError(t('fillAllFields'));
+        if (password.length < 6) return setError(t('passwordMinLength'));
+        if (password !== confirmPassword) return setError(t('passwordsNotMatch'));
         setLoading(true);
         setError('');
         try {
             await register(name, email, password);
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Kayıt başarısız');
+            setError(err?.response?.data?.message || t('registerFailed'));
         } finally {
             setLoading(false);
         }
@@ -49,14 +51,14 @@ export default function RegisterScreen() {
                 showsVerticalScrollIndicator={false}
             >
                 <Text style={styles.emoji}>🎓</Text>
-                <Text style={styles.title}>Hesap Oluştur</Text>
-                <Text style={styles.subtitle}>Study Planner'a katıl!</Text>
+                <Text style={styles.title}>{t('createAccount')}</Text>
+                <Text style={styles.subtitle}>{t('joinStudyPlanner')}</Text>
 
                 {error ? <Text style={styles.error}>{error}</Text> : null}
 
                 <TextInput
                     style={styles.input}
-                    placeholder="Ad Soyad"
+                    placeholder={t('namePlaceholder')}
                     placeholderTextColor="#999"
                     value={name}
                     onChangeText={setName}
@@ -67,7 +69,7 @@ export default function RegisterScreen() {
                 <TextInput
                     ref={emailRef}
                     style={styles.input}
-                    placeholder="E-posta"
+                    placeholder={t('emailPlaceholder')}
                     placeholderTextColor="#999"
                     value={email}
                     onChangeText={setEmail}
@@ -78,12 +80,11 @@ export default function RegisterScreen() {
                     blurOnSubmit={false}
                 />
 
-                {/* Şifre */}
                 <View style={styles.passwordContainer}>
                     <TextInput
                         ref={passwordRef}
                         style={styles.passwordInput}
-                        placeholder="Şifre"
+                        placeholder={t('passwordPlaceholder')}
                         placeholderTextColor="#999"
                         value={password}
                         onChangeText={setPassword}
@@ -97,12 +98,11 @@ export default function RegisterScreen() {
                     </TouchableOpacity>
                 </View>
 
-                {/* Şifre Tekrar */}
                 <View style={styles.passwordContainer}>
                     <TextInput
                         ref={confirmPasswordRef}
                         style={styles.passwordInput}
-                        placeholder="Şifre tekrar"
+                        placeholder={t('confirmPasswordPlaceholder')}
                         placeholderTextColor="#999"
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
@@ -117,11 +117,11 @@ export default function RegisterScreen() {
                 </View>
 
                 <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
-                    {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Kayıt Ol</Text>}
+                    {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('registerButton')}</Text>}
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={() => router.push('/login' as any)} style={{ marginTop: 16 }}>
-                    <Text style={styles.link}>Zaten hesabın var mı? <Text style={styles.linkBold}>Giriş yap</Text></Text>
+                    <Text style={styles.link}>{t('hasAccount')} <Text style={styles.linkBold}>{t('loginLink')}</Text></Text>
                 </TouchableOpacity>
             </ScrollView>
         </KeyboardAvoidingView>

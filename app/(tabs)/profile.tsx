@@ -103,7 +103,7 @@ export default function ProfileScreen() {
                 </View>
 
                 <TouchableOpacity style={styles.feedbackBtn} onPress={() => router.push('/feedback' as any)}>
-                    <Text style={styles.feedbackText}>💬 {t('feedback')}</Text>
+                    <Text style={styles.feedbackText}>{t('feedback')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.logoutBtn} onPress={logout}>

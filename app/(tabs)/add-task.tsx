@@ -34,7 +34,7 @@ export default function AddTaskScreen() {
             const day = parseInt(dueDate.slice(8, 10));
             if (month < 1 || month > 12) return Alert.alert(t('error'), 'Ay 1-12 arasında olmalı!');
             if (day < 1 || day > 31) return Alert.alert(t('error'), 'Gün 1-31 arasında olmalı!');
-            if (year < 2020 || year > 2100) return Alert.alert(t('error'), 'Geçerli bir yıl gir!');
+            if (year < 2026 || year > 2100) return Alert.alert(t('error'), 'Geçerli bir yıl gir!');
         }
 
         if (reminderTime) {

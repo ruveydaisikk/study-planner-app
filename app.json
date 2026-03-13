@@ -8,6 +8,13 @@
     "scheme": "frontend",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "updates": {
+      "url": "https://u.expo.dev/547abcc0-7eee-44e2-bdd7-a4c5573174f1",
+      "enabled": true,
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": "ON_LOAD"
+    },
+    "runtimeVersion": "1.0.0",
     "ios": {
       "supportsTablet": true
     },
@@ -39,15 +46,6 @@
         }
       ]
     ],
-    "updates": {
-      "url": "https://u.expo.dev/547abcc0-7eee-44e2-bdd7-a4c5573174f1",
-      "enabled": true,
-      "fallbackToCacheTimeout": 0,
-      "checkAutomatically": "ON_LOAD"
-    },
-    "runtimeVersion": {
-      "policy": "1.0.0"
-    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
@@ -57,12 +55,6 @@
       "eas": {
         "projectId": "547abcc0-7eee-44e2-bdd7-a4c5573174f1"
       }
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/547abcc0-7eee-44e2-bdd7-a4c5573174f1"
     }
   }
 }

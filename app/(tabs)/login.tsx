@@ -21,13 +21,13 @@ export default function LoginScreen() {
     const scrollRef = useRef<ScrollView>(null);
 
     const handleLogin = async () => {
-        if (!email || !password) return setError('Tüm alanları doldur');
+        if (!email || !password) return setError(t('fillAllFields'));
         setLoading(true);
         setError('');
         try {
             await login(email, password);
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Giriş başarısız');
+            setError(err?.response?.data?.message || t('loginFailed'));
         } finally {
             setLoading(false);
         }
@@ -52,7 +52,7 @@ export default function LoginScreen() {
 
                 <TextInput
                     style={styles.input}
-                    placeholder="E-posta"
+                    placeholder={t('emailPlaceholder')}
                     placeholderTextColor="#999"
                     value={email}
                     onChangeText={setEmail}
@@ -67,7 +67,7 @@ export default function LoginScreen() {
                     <TextInput
                         ref={passwordRef}
                         style={styles.passwordInput}
-                        placeholder="Şifre"
+                        placeholder={t('passwordPlaceholder')}
                         placeholderTextColor="#999"
                         value={password}
                         onChangeText={setPassword}
@@ -80,16 +80,17 @@ export default function LoginScreen() {
                         <Text style={styles.eyeText}>{showPassword ? '🙈' : '👁️'}</Text>
                     </TouchableOpacity>
                 </View>
+
                 <TouchableOpacity onPress={() => router.push('/forgot-password' as any)} style={{ marginBottom: 12 }}>
-                    <Text style={styles.link}>Şifreni mi unuttun? <Text style={styles.linkBold}>Sıfırla</Text></Text>
+                    <Text style={styles.link}>{t('forgotPasswordLink')} <Text style={styles.linkBold}>{t('resetLink')}</Text></Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-                    {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Giriş Yap</Text>}
+                    {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('loginButton')}</Text>}
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={() => router.push('/register' as any)} style={{ marginTop: 5 }}>
-                    <Text style={styles.link}>Hesabın yok mu? <Text style={styles.linkBold}>Kayıt ol</Text></Text>
+                    <Text style={styles.link}>{t('noAccount')} <Text style={styles.linkBold}>{t('registerLink')}</Text></Text>
                 </TouchableOpacity>
             </ScrollView>
         </KeyboardAvoidingView>
